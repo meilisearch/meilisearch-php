@@ -39,6 +39,7 @@ namespace Meilisearch\Contracts;
  *     retrieveVectors?: bool,
  *     media?: array<mixed>,
  *     inlineRule?: InlineRule,
+ *     personalize?: array{userContext?: non-empty-string},
  *     federationOptions?: array{weight?: float, remote?: non-empty-string}
  * }
  */
