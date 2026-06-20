@@ -30,6 +30,7 @@ namespace Meilisearch\Contracts;
  *     page?: non-negative-int,
  *     vector?: non-empty-list<float|non-empty-list<float>>,
  *     hybrid?: array{semanticRatio?: float, embedder?: non-empty-string},
+ *     personalize?: array{userContext?: non-empty-string},
  *     attributesToSearchOn?: non-empty-list<non-empty-string>,
  *     showRankingScore?: bool,
  *     showRankingScoreDetails?: bool,

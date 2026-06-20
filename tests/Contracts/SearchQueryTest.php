@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Contracts;
 
 use Meilisearch\Contracts\HybridSearchOptions;
+use Meilisearch\Contracts\PersonalizeOptions;
 use Meilisearch\Contracts\SearchQuery;
 use PHPUnit\Framework\TestCase;
 
@@ -212,6 +213,13 @@ final class SearchQueryTest extends TestCase
         self::assertSame(['hybrid' => ['semanticRatio' => 0.5]], $data->toArray());
     }
 
+    public function testSetPersonalize(): void
+    {
+        $data = (new SearchQuery())->setPersonalize((new PersonalizeOptions())->setUserContext('loves science fiction'));
+
+        self::assertSame(['personalize' => ['userContext' => 'loves science fiction']], $data->toArray());
+    }
+
     public function testSetAttributesToSearchOn(): void
     {
         $data = (new SearchQuery())->setAttributesToSearchOn(['overview']);
@@ -276,6 +284,7 @@ final class SearchQueryTest extends TestCase
             'retrieveVectors' => true,
             'media' => ['poster' => ['url' => 'https://example.com/p.jpg']],
             'hybrid' => ['semanticRatio' => 0.5, 'embedder' => 'default'],
+            'personalize' => ['userContext' => 'loves science fiction'],
         ]);
 
         self::assertSame([
@@ -283,6 +292,7 @@ final class SearchQueryTest extends TestCase
             'filter' => ['rating > 3'],
             'limit' => 10,
             'hybrid' => ['semanticRatio' => 0.5, 'embedder' => 'default'],
+            'personalize' => ['userContext' => 'loves science fiction'],
             'showPerformanceDetails' => true,
             'retrieveVectors' => true,
             'media' => ['poster' => ['url' => 'https://example.com/p.jpg']],

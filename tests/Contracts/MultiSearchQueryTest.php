@@ -7,6 +7,7 @@ namespace Tests\Contracts;
 use Meilisearch\Contracts\FederationOptions;
 use Meilisearch\Contracts\HybridSearchOptions;
 use Meilisearch\Contracts\MultiSearchQuery;
+use Meilisearch\Contracts\PersonalizeOptions;
 use PHPUnit\Framework\TestCase;
 
 final class MultiSearchQueryTest extends TestCase
@@ -187,6 +188,13 @@ final class MultiSearchQueryTest extends TestCase
         self::assertSame(['hybrid' => ['semanticRatio' => 0.5]], $data->toArray());
     }
 
+    public function testSetPersonalize(): void
+    {
+        $data = (new MultiSearchQuery())->setPersonalize((new PersonalizeOptions())->setUserContext('loves science fiction'));
+
+        self::assertSame(['personalize' => ['userContext' => 'loves science fiction']], $data->toArray());
+    }
+
     public function testSetAttributesToSearchOn(): void
     {
         $data = (new MultiSearchQuery())->setAttributesToSearchOn(['overview']);
@@ -255,6 +263,7 @@ final class MultiSearchQueryTest extends TestCase
             'q' => 'shifu',
             'filter' => ['rating > 3'],
             'limit' => 10,
+            'personalize' => ['userContext' => 'loves science fiction'],
             'federationOptions' => ['weight' => 0.5, 'remote' => 'ms-00'],
         ]);
 
@@ -263,6 +272,7 @@ final class MultiSearchQueryTest extends TestCase
             'q' => 'shifu',
             'filter' => ['rating > 3'],
             'limit' => 10,
+            'personalize' => ['userContext' => 'loves science fiction'],
             'federationOptions' => ['weight' => 0.5, 'remote' => 'ms-00'],
         ], $data->toArray());
     }

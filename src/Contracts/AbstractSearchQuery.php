@@ -28,6 +28,7 @@ namespace Meilisearch\Contracts;
  *     page?: non-negative-int,
  *     vector?: non-empty-list<float|non-empty-list<float>>,
  *     hybrid?: array{semanticRatio?: float, embedder?: non-empty-string},
+ *     personalize?: array{userContext?: non-empty-string},
  *     attributesToSearchOn?: non-empty-list<non-empty-string>,
  *     showRankingScore?: bool,
  *     showRankingScoreDetails?: bool,
@@ -123,6 +124,8 @@ abstract class AbstractSearchQuery
 
     private ?HybridSearchOptions $hybrid = null;
 
+    private ?PersonalizeOptions $personalize = null;
+
     /**
      * @var non-empty-list<non-empty-string>|null
      */
@@ -214,6 +217,9 @@ abstract class AbstractSearchQuery
         }
         if (isset($data['hybrid'])) {
             $this->setHybrid(HybridSearchOptions::fromArray($data['hybrid']));
+        }
+        if (isset($data['personalize'])) {
+            $this->setPersonalize(PersonalizeOptions::fromArray($data['personalize']));
         }
         if (isset($data['attributesToSearchOn'])) {
             $this->setAttributesToSearchOn($data['attributesToSearchOn']);
@@ -488,6 +494,23 @@ abstract class AbstractSearchQuery
     }
 
     /**
+     * This is an EXPERIMENTAL feature, which may break without a major version.
+     *
+     * Set personalization options
+     * (new PersonalizeOptions())
+     *     ->setUserContext('The user prefers ...');
+     *
+     * @since Meilisearch v1.47.0
+     * @see https://www.meilisearch.com/docs/reference/api/search/search-with-post
+     */
+    public function setPersonalize(PersonalizeOptions $personalize): static
+    {
+        $this->personalize = $personalize;
+
+        return $this;
+    }
+
+    /**
      * @param non-empty-list<non-empty-string> $attributesToSearchOn
      */
     public function setAttributesToSearchOn(array $attributesToSearchOn): static
@@ -590,6 +613,7 @@ abstract class AbstractSearchQuery
             'page' => $this->page,
             'vector' => $this->vector,
             'hybrid' => null !== $this->hybrid ? $this->hybrid->toArray() : null,
+            'personalize' => $this->personalize?->toArray(),
             'attributesToSearchOn' => $this->attributesToSearchOn,
             'showRankingScore' => $this->showRankingScore,
             'showRankingScoreDetails' => $this->showRankingScoreDetails,
