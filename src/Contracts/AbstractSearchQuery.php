@@ -36,7 +36,8 @@ namespace Meilisearch\Contracts;
  *     distinct?: non-empty-string,
  *     retrieveVectors?: bool,
  *     media?: array<mixed>,
- *     inlineRule?: InlineRule
+ *     inlineRule?: InlineRule,
+ *     personalize?: array{userContext?: non-empty-string}
  * }
  */
 abstract class AbstractSearchQuery
@@ -150,6 +151,8 @@ abstract class AbstractSearchQuery
      */
     private ?array $inlineRule = null;
 
+    private ?PersonalizeOptions $personalize = null;
+
     /**
      * @param RawBaseSearchQuery $data
      */
@@ -242,6 +245,9 @@ abstract class AbstractSearchQuery
 
         if (\array_key_exists('inlineRule', $data)) {
             $this->setInlineRule($data['inlineRule']);
+        }
+        if (isset($data['personalize'])) {
+            $this->setPersonalize(PersonalizeOptions::fromArray($data['personalize']));
         }
 
         return $this;
@@ -488,6 +494,20 @@ abstract class AbstractSearchQuery
     }
 
     /**
+     * This is an EXPERIMENTAL feature, which may break without a major version.
+     *
+     * Set personalization options
+     * (new PersonalizeOptions())
+     *     ->setUserContext('The user prefers ...');
+     */
+    public function setPersonalize(PersonalizeOptions $personalize): static
+    {
+        $this->personalize = $personalize;
+
+        return $this;
+    }
+
+    /**
      * @param non-empty-list<non-empty-string> $attributesToSearchOn
      */
     public function setAttributesToSearchOn(array $attributesToSearchOn): static
@@ -599,6 +619,7 @@ abstract class AbstractSearchQuery
             'retrieveVectors' => $this->retrieveVectors,
             'media' => $this->media,
             'inlineRule' => null !== $this->inlineRule ? self::normalizeInlineRule($this->inlineRule) : null,
+            'personalize' => null !== $this->personalize ? $this->personalize->toArray() : null,
         ], static function ($item) { return null !== $item; });
     }
 }
