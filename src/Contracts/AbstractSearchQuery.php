@@ -619,7 +619,7 @@ abstract class AbstractSearchQuery
             'retrieveVectors' => $this->retrieveVectors,
             'media' => $this->media,
             'inlineRule' => null !== $this->inlineRule ? self::normalizeInlineRule($this->inlineRule) : null,
-            'personalize' => null !== $this->personalize ? $this->personalize->toArray() : null,
+            'personalize' => $this->personalize?->toArray(),
         ], static function ($item) { return null !== $item; });
     }
 }
