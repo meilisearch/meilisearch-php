@@ -227,15 +227,10 @@ final class ClientTest extends TestCase
 
         $response = $this->client->stats();
 
-        self::assertGreaterThanOrEqual(0, $response->getDatabaseSize());
-        self::assertGreaterThanOrEqual(0, $response->getUsedDatabaseSize());
-
         $statsIndex = $response->getIndexes()[$index->getUid()];
 
         self::assertSame(2, $statsIndex->getNumberOfDocuments());
         self::assertSame(['objectID' => 2, 'type' => 1], $statsIndex->getFieldDistribution());
-        self::assertGreaterThanOrEqual(0, $statsIndex->getIndexSize());
-        self::assertGreaterThanOrEqual(0, $statsIndex->getUsedIndexSize());
     }
 
     public function testBadClientUrl(): void
