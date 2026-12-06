@@ -6,12 +6,12 @@
 
 <h4 align="center">
   <a href="https://github.com/meilisearch/meilisearch">Meilisearch</a> |
-  <a href="https://www.meilisearch.com/cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php">Meilisearch Cloud</a> |
-  <a href="https://www.meilisearch.com/docs">Documentation</a> |
+  <a href="https://www.meilisearch.com/cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=nav">Meilisearch Cloud</a> |
+  <a href="https://www.meilisearch.com/docs?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=nav">Documentation</a> |
   <a href="https://discord.meilisearch.com">Discord</a> |
-  <a href="https://roadmap.meilisearch.com/tabs/1-under-consideration">Roadmap</a> |
-  <a href="https://www.meilisearch.com">Website</a> |
-  <a href="https://www.meilisearch.com/docs/faq">FAQ</a>
+  <a href="https://www.meilisearch.com/roadmap">Roadmap</a> |
+  <a href="https://www.meilisearch.com/?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=nav">Website</a> |
+  <a href="https://www.meilisearch.com/docs/faq?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=nav">FAQ</a>
 </h4>
 
 <p align="center">
@@ -25,12 +25,13 @@
 
 **Meilisearch PHP** is the Meilisearch API client for PHP developers.
 
-**Meilisearch** is an open-source search engine. [Learn more about Meilisearch.](https://github.com/meilisearch/Meilisearch)
+[Meilisearch](https://www.meilisearch.com?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=intro) is a search engine for fast, relevant full-text, semantic, and hybrid search. The easiest way to get started and run it in production is [Meilisearch Cloud](https://cloud.meilisearch.com/register?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=intro): create a project and get your API credentials in minutes, with no servers to deploy, upgrade, or maintain. The engine is open source under the MIT license, so you can also self-host it.
 
 ## Table of Contents <!-- omit in TOC -->
 
 - [📖 Documentation](#-documentation)
 - [🔧 Installation](#-installation)
+- [☁️ Get a Meilisearch instance](#️-get-a-meilisearch-instance)
 - [🚀 Getting started](#-getting-started)
 - [🤖 Compatibility with Meilisearch](#-compatibility-with-meilisearch)
 - [💡 Learn more](#-learn-more)
@@ -40,8 +41,9 @@
 
 ## 📖 Documentation
 
-
-To learn more about Meilisearch PHP, refer to the in-depth [Meilisearch PHP Documentation](https://php-sdk.meilisearch.com). To learn more about Meilisearch in general, refer to our [documentation](https://www.meilisearch.com/docs/learn/getting_started/quick_start) or our [API reference](https://www.meilisearch.com/docs/reference/api/overview).
+- [Meilisearch PHP Documentation](https://php-sdk.meilisearch.com) — SDK reference for `meilisearch-php`.
+- [Meilisearch documentation](https://www.meilisearch.com/docs/?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=docs) — [API reference](https://www.meilisearch.com/docs/reference/api/overview?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=docs), [PHP quick start](https://www.meilisearch.com/docs/getting_started/sdks/php?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=docs), and [Cloud quick start](https://www.meilisearch.com/docs/getting_started/first_project?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=docs).
+- [llms.txt](https://www.meilisearch.com/docs/llms.txt) — machine-readable index of the Meilisearch documentation for LLMs and coding agents.
 
 ## 🔧 Installation
 
@@ -63,11 +65,14 @@ composer require meilisearch/meilisearch-php symfony/http-client nyholm/psr7:^1.
 
 💡 *More HTTP client installations compatible with this package can be found [in this section](#-http-client-compatibilities).*
 
-### Run Meilisearch <!-- omit in toc -->
+## ☁️ Get a Meilisearch instance
 
-⚡️ **Launch, scale, and streamline in minutes with Meilisearch Cloud**—no maintenance, no commitment, cancel anytime. [Try it free now](https://cloud.meilisearch.com/login?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php).
+Before using the client, you need a Meilisearch host URL and an API key:
 
-🪨  Prefer to self-host? [Download and deploy](https://www.meilisearch.com/docs/learn/self_hosted/getting_started_with_self_hosted_meilisearch?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php) our fast, open-source search engine on your own infrastructure.
+- **Meilisearch Cloud (recommended):** Managed Meilisearch with no servers to deploy, upgrade, or maintain, plus monitoring, search analytics, and team management. [Start a 14-day trial](https://cloud.meilisearch.com/register?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=get-started), create a project, and copy your project URL and API key from project settings.
+- **Self-hosted:** Run the open-source engine (MIT) on your own infrastructure, or scale with Enterprise Edition. See the [local installation guide](https://www.meilisearch.com/docs/resources/self_hosting/getting_started/install_locally?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=get-started).
+
+Both options expose the same API and work identically with this SDK. See [migrating to Meilisearch Cloud](https://www.meilisearch.com/docs/resources/migration/migrating_cloud?utm_campaign=oss&utm_source=github&utm_medium=meilisearch-php&utm_content=get-started).
 
 ## 🚀 Getting started
 
@@ -80,7 +85,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use Meilisearch\Client;
 
-$client = new Client('http://127.0.0.1:7700', 'masterKey');
+$client = new Client('https://ms-url-example.meilisearch.io', 'apiKey');
 
 # An index is where the documents are stored.
 $index = $client->index('movies');
@@ -263,7 +268,7 @@ Make sure you have a [PSR-18](https://www.php-fig.org/psr/psr-18/) compatible cl
 Following the example in the [Getting started](#-getting-started) section, with the Guzzle HTTP client:
 
 ```php
-new Client('http://127.0.0.1:7700', 'masterKey', new GuzzleHttpClient(['timeout' => 2]));
+new Client('https://ms-url-example.meilisearch.io', 'apiKey', new GuzzleHttpClient(['timeout' => 2]));
 ```
 
 ## ⚙️ Contributing
