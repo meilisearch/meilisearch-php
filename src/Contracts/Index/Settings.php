@@ -188,6 +188,7 @@ use Meilisearch\Contracts\ReadOnlyArrayAccess;
  *     stopWords?: list<string>,
  *     synonyms?: array<string, list<string>>|null,
  *     typoTolerance?: SettingsTypoTolerance|null,
+ *     wordPosition?: array{enabled: bool|null},
  *     chat?: array{
  *         description: string,
  *         documentTemplate: string,
