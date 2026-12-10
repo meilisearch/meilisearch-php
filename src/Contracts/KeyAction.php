@@ -33,6 +33,7 @@ enum KeyAction: string
     case MetricsGet = 'metrics.get';
     case DumpsAny = 'dumps.*';
     case DumpsCreate = 'dumps.create';
+    case SnapshotsAny = 'snapshots.*';
     case SnapshotsCreate = 'snapshots.create';
     case Version = 'version';
     case KeysCreate = 'keys.create';

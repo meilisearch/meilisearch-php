@@ -65,6 +65,20 @@ final class KeysAndPermissionsTest extends TestCase
         self::assertEqualsWithDelta(microtime(true), (float) $key->getUpdatedAt()->format('U.u'), 2);
     }
 
+    public function testCreateAndListAKeyScopedToTheSnapshotsWildcard(): void
+    {
+        $key = $this->client->createKey(new CreateKeyQuery(
+            actions: [KeyAction::SnapshotsAny],
+            indexes: ['*'],
+        ));
+
+        self::assertSame([KeyAction::SnapshotsAny], $key->getActions());
+
+        $keys = $this->client->getKeys();
+
+        self::assertSame([[KeyAction::SnapshotsAny]], array_map(static fn (Key $key) => $key->getActions(), $keys->getResults()));
+    }
+
     public function testUpdate(): void
     {
         $this->createKey('a1338fe4-2768-4710-a12b-be914aa68da7');
