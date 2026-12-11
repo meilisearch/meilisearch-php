@@ -76,7 +76,7 @@ class Keys extends Endpoint
 
     public function update(UpdateKeyQuery $request): Key
     {
-        $response = $this->http->patch(self::PATH.'/'.$request->keyOrUid, $request->toArray());
+        $response = $this->http->patch(self::PATH.'/'.$request->keyOrUid, (object) $request->toArray());
 
         return Key::fromArray($response);
     }
