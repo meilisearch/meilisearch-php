@@ -116,6 +116,21 @@ final class KeysAndPermissionsTest extends TestCase
         self::assertSame('new description', $updatedKey->getDescription());
     }
 
+    public function testUpdateWithNoFieldSetLeavesTheKeyUnchanged(): void
+    {
+        $key = $this->client->createKey(new CreateKeyQuery(
+            actions: [KeyAction::Any],
+            indexes: ['*'],
+            name: 'original name',
+            description: 'original description',
+        ));
+
+        $updatedKey = $this->client->updateKey(new UpdateKeyQuery($key->getUid()));
+
+        self::assertSame('original name', $updatedKey->getName());
+        self::assertSame('original description', $updatedKey->getDescription());
+    }
+
     public function testUpdateSendsNothingForAFieldThatWasNotSet(): void
     {
         $query = new UpdateKeyQuery('a1338fe4-2768-4710-a12b-be914aa68da7');
