@@ -82,7 +82,7 @@ final class DynamicSearchRules extends Endpoint
     public function update(UpdateDynamicSearchRuleQuery $request): Task
     {
         return Task::fromArray(
-            $this->http->patch(self::PATH.'/'.$request->uid, $request->toArray()),
+            $this->http->patch(self::PATH.'/'.$request->uid, (object) $request->toArray()),
             partial(waitForTask(...), $this->http)
         );
     }

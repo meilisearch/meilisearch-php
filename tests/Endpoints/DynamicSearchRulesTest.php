@@ -111,6 +111,20 @@ final class DynamicSearchRulesTest extends TestCase
         self::assertSame(self::SEARCH_RULE_PATCH['actions'], $response->getActions());
     }
 
+    public function testUpdateWithNoFieldSetLeavesTheRuleUnchanged(): void
+    {
+        $this->client->updateDynamicSearchRule(
+            (new UpdateDynamicSearchRuleQuery(self::SEARCH_RULE_UID))
+                ->setDescription(self::SEARCH_RULE_DESCRIPTION)
+                ->setActions(self::SEARCH_RULE_PATCH['actions'])
+        )->wait();
+
+        $task = $this->client->updateDynamicSearchRule(new UpdateDynamicSearchRuleQuery(self::SEARCH_RULE_UID))->wait();
+
+        self::assertSame(TaskStatus::Succeeded, $task->getStatus());
+        self::assertSame(self::SEARCH_RULE_DESCRIPTION, $this->client->getDynamicSearchRule(self::SEARCH_RULE_UID)->getDescription());
+    }
+
     public function testCanDeleteDynamicSearchRule(): void
     {
         $this->client->updateDynamicSearchRule(
