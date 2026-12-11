@@ -69,15 +69,60 @@ final class KeysAndPermissionsTest extends TestCase
     {
         $this->createKey('a1338fe4-2768-4710-a12b-be914aa68da7');
 
-        $updatedKey = $this->client->updateKey(new UpdateKeyQuery('a1338fe4-2768-4710-a12b-be914aa68da7', 'task_manager', 'manages tasks'));
+        $updatedKey = $this->client->updateKey(
+            (new UpdateKeyQuery('a1338fe4-2768-4710-a12b-be914aa68da7'))
+                ->setName('task_manager')
+                ->setDescription('manages tasks')
+        );
 
         self::assertSame('task_manager', $updatedKey->getName());
         self::assertSame('manages tasks', $updatedKey->getDescription());
 
-        $removedDataKey = $this->client->updateKey(new UpdateKeyQuery($updatedKey->getKey(), null, null));
+        $removedDataKey = $this->client->updateKey(
+            (new UpdateKeyQuery($updatedKey->getKey()))->setName(null)->setDescription(null)
+        );
 
         self::assertNull($removedDataKey->getName());
         self::assertNull($removedDataKey->getDescription());
+    }
+
+    public function testUpdateNameOnlyKeepsTheDescription(): void
+    {
+        $key = $this->client->createKey(new CreateKeyQuery(
+            actions: [KeyAction::Any],
+            indexes: ['*'],
+            name: 'original name',
+            description: 'original description',
+        ));
+
+        $updatedKey = $this->client->updateKey((new UpdateKeyQuery($key->getUid()))->setName('renamed'));
+
+        self::assertSame('renamed', $updatedKey->getName());
+        self::assertSame('original description', $updatedKey->getDescription());
+    }
+
+    public function testUpdateDescriptionOnlyKeepsTheName(): void
+    {
+        $key = $this->client->createKey(new CreateKeyQuery(
+            actions: [KeyAction::Any],
+            indexes: ['*'],
+            name: 'original name',
+            description: 'original description',
+        ));
+
+        $updatedKey = $this->client->updateKey((new UpdateKeyQuery($key->getUid()))->setDescription('new description'));
+
+        self::assertSame('original name', $updatedKey->getName());
+        self::assertSame('new description', $updatedKey->getDescription());
+    }
+
+    public function testUpdateSendsNothingForAFieldThatWasNotSet(): void
+    {
+        $query = new UpdateKeyQuery('a1338fe4-2768-4710-a12b-be914aa68da7');
+
+        self::assertSame([], $query->toArray());
+        self::assertSame(['name' => 'renamed'], (new UpdateKeyQuery('a1338fe4-2768-4710-a12b-be914aa68da7'))->setName('renamed')->toArray());
+        self::assertSame(['description' => null], (new UpdateKeyQuery('a1338fe4-2768-4710-a12b-be914aa68da7'))->setDescription(null)->toArray());
     }
 
     public function testDeleteKey(): void
