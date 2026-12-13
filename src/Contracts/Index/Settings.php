@@ -220,6 +220,9 @@ class Settings extends Data implements \ArrayAccess, \JsonSerializable
         if (\array_key_exists('embedders', $rawData)) {
             $data['embedders'] = null === $rawData['embedders'] ? null : new Embedders($rawData['embedders']);
         }
+        if (\array_key_exists('wordPosition', $rawData)) {
+            $data['wordPosition'] = new WordPosition($rawData['wordPosition']);
+        }
 
         parent::__construct($data);
     }
@@ -246,7 +249,7 @@ class Settings extends Data implements \ArrayAccess, \JsonSerializable
         /** @var array<string, mixed> $settings */
         $settings = $this->getIterator()->getArrayCopy();
 
-        foreach (['synonyms', 'typoTolerance', 'faceting', 'embedders'] as $key) {
+        foreach (['synonyms', 'typoTolerance', 'faceting', 'embedders', 'wordPosition'] as $key) {
             if (!\array_key_exists($key, $settings)) {
                 continue;
             }

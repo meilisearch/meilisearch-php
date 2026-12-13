@@ -9,6 +9,7 @@ use Meilisearch\Contracts\Index\Faceting;
 use Meilisearch\Contracts\Index\Settings;
 use Meilisearch\Contracts\Index\Synonyms;
 use Meilisearch\Contracts\Index\TypoTolerance;
+use Meilisearch\Contracts\Index\WordPosition;
 use Meilisearch\Contracts\Task;
 
 use function Meilisearch\partial;
@@ -520,23 +521,23 @@ trait HandlesSettings
     // Settings - Word position
 
     /**
-     * @return array{enabled: bool}
-     *
      * @since Meilisearch v1.58.0
      */
-    public function getWordPosition(): array
+    public function getWordPosition(): WordPosition
     {
-        return $this->http->get(self::PATH.'/'.$this->uid.'/settings/word-position');
+        return new WordPosition($this->http->get(self::PATH.'/'.$this->uid.'/settings/word-position'));
     }
 
     /**
-     * @param array{enabled: bool|null} $wordPosition
+     * @param array{enabled: bool|null}|WordPosition $wordPosition
      *
      * @since Meilisearch v1.58.0
      */
-    public function updateWordPosition(array $wordPosition): Task
+    public function updateWordPosition(array|WordPosition $wordPosition): Task
     {
-        return Task::fromArray($this->http->patch(self::PATH.'/'.$this->uid.'/settings/word-position', $wordPosition), partial(waitForTask(...), $this->http));
+        $body = $wordPosition instanceof WordPosition ? $wordPosition : new WordPosition($wordPosition);
+
+        return Task::fromArray($this->http->patch(self::PATH.'/'.$this->uid.'/settings/word-position', $body), partial(waitForTask(...), $this->http));
     }
 
     /**
