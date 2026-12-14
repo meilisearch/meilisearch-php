@@ -20,6 +20,8 @@ trait HandlesIndex
     }
 
     /**
+     * Fetches index metadata from Meilisearch immediately.
+     *
      * @param non-empty-string $uid
      *
      * @return array{
@@ -35,6 +37,10 @@ trait HandlesIndex
     }
 
     /**
+     * Returns an Index without sending a request or checking that the index exists.
+     * You can use it before the index is created. Reading metadata such as
+     * `getPrimaryKey()` fetches it from Meilisearch on first access.
+     *
      * @param non-empty-string $uid
      */
     public function index(string $uid): Index
@@ -43,6 +49,8 @@ trait HandlesIndex
     }
 
     /**
+     * Alias of `index()`. Use `getRawIndex()` to fetch metadata immediately.
+     *
      * @param non-empty-string $uid
      */
     public function getIndex(string $uid): Index
@@ -51,6 +59,8 @@ trait HandlesIndex
     }
 
     /**
+     * Enqueues index deletion and returns a task to track its progress.
+     *
      * @param non-empty-string $uid
      */
     public function deleteIndex(string $uid): Task
@@ -59,6 +69,16 @@ trait HandlesIndex
     }
 
     /**
+     * Enqueues index creation. If the next operation requires the index to exist,
+     * wait for the task and check that it succeeded:
+     *
+     * ```php
+     * $task = $client->createIndex('movies')->wait();
+     * if (\Meilisearch\Contracts\TaskStatus::Succeeded !== $task->getStatus()) {
+     *     throw new \RuntimeException('Index creation did not succeed.');
+     * }
+     * ```
+     *
      * @param non-empty-string $uid
      * @param array{
      *     primaryKey?: string|null
