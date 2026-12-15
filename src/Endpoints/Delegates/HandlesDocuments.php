@@ -50,24 +50,24 @@ trait HandlesDocuments
      *
      * @see https://www.meilisearch.com/docs/reference/api/documents/add-or-replace-documents
      */
-    public function addDocuments(array $documents, ?string $primaryKey = null, ?string $customMetadata = null): Task
+    public function addDocuments(array $documents, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata)]), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)]), partial(waitForTask(...), $this->http));
     }
 
-    public function addDocumentsJson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null): Task
+    public function addDocumentsJson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata)], 'application/json'), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)], 'application/json'), partial(waitForTask(...), $this->http));
     }
 
-    public function addDocumentsCsv(string $documents, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null): Task
+    public function addDocumentsCsv(string $documents, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, 'csvDelimiter' => $delimiter, ...self::customMetadataQuery($customMetadata)], 'text/csv'), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, 'csvDelimiter' => $delimiter, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)], 'text/csv'), partial(waitForTask(...), $this->http));
     }
 
-    public function addDocumentsNdjson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null): Task
+    public function addDocumentsNdjson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata)], 'application/x-ndjson'), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->post(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)], 'application/x-ndjson'), partial(waitForTask(...), $this->http));
     }
 
     /**
@@ -77,12 +77,12 @@ trait HandlesDocuments
      *
      * @see https://www.meilisearch.com/docs/reference/api/documents/add-or-replace-documents
      */
-    public function addDocumentsInBatches(array $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null): array
+    public function addDocumentsInBatches(array $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): array
     {
         $promises = [];
 
         foreach (self::batch($documents, $batchSize) as $batch) {
-            $promises[] = $this->addDocuments($batch, $primaryKey, $customMetadata);
+            $promises[] = $this->addDocuments($batch, $primaryKey, $customMetadata, $skipCreation);
         }
 
         return $promises;
@@ -91,12 +91,12 @@ trait HandlesDocuments
     /**
      * @return list<Task>
      */
-    public function addDocumentsCsvInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null): array
+    public function addDocumentsCsvInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null, ?bool $skipCreation = null): array
     {
         $promises = [];
 
         foreach (self::batchCsvString($documents, $batchSize) as $batch) {
-            $promises[] = $this->addDocumentsCsv($batch, $primaryKey, $delimiter, $customMetadata);
+            $promises[] = $this->addDocumentsCsv($batch, $primaryKey, $delimiter, $customMetadata, $skipCreation);
         }
 
         return $promises;
@@ -105,12 +105,12 @@ trait HandlesDocuments
     /**
      * @return list<Task>
      */
-    public function addDocumentsNdjsonInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null): array
+    public function addDocumentsNdjsonInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): array
     {
         $promises = [];
 
         foreach (self::batchNdjsonString($documents, $batchSize) as $batch) {
-            $promises[] = $this->addDocumentsNdjson($batch, $primaryKey, $customMetadata);
+            $promises[] = $this->addDocumentsNdjson($batch, $primaryKey, $customMetadata, $skipCreation);
         }
 
         return $promises;
@@ -121,24 +121,24 @@ trait HandlesDocuments
      *
      * @see https://www.meilisearch.com/docs/reference/api/documents/add-or-update-documents
      */
-    public function updateDocuments(array $documents, ?string $primaryKey = null, ?string $customMetadata = null): Task
+    public function updateDocuments(array $documents, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata)]), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)]), partial(waitForTask(...), $this->http));
     }
 
-    public function updateDocumentsJson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null): Task
+    public function updateDocumentsJson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata)], 'application/json'), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)], 'application/json'), partial(waitForTask(...), $this->http));
     }
 
-    public function updateDocumentsCsv(string $documents, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null): Task
+    public function updateDocumentsCsv(string $documents, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, 'csvDelimiter' => $delimiter, ...self::customMetadataQuery($customMetadata)], 'text/csv'), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, 'csvDelimiter' => $delimiter, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)], 'text/csv'), partial(waitForTask(...), $this->http));
     }
 
-    public function updateDocumentsNdjson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null): Task
+    public function updateDocumentsNdjson(string $documents, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): Task
     {
-        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata)], 'application/x-ndjson'), partial(waitForTask(...), $this->http));
+        return Task::fromArray($this->http->put(self::PATH.'/'.$this->uid.'/documents', $documents, ['primaryKey' => $primaryKey, ...self::customMetadataQuery($customMetadata), ...self::skipCreationQuery($skipCreation)], 'application/x-ndjson'), partial(waitForTask(...), $this->http));
     }
 
     /**
@@ -148,12 +148,12 @@ trait HandlesDocuments
      *
      * @see https://www.meilisearch.com/docs/reference/api/documents/add-or-update-documents
      */
-    public function updateDocumentsInBatches(array $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null): array
+    public function updateDocumentsInBatches(array $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): array
     {
         $promises = [];
 
         foreach (self::batch($documents, $batchSize) as $batch) {
-            $promises[] = $this->updateDocuments($batch, $primaryKey, $customMetadata);
+            $promises[] = $this->updateDocuments($batch, $primaryKey, $customMetadata, $skipCreation);
         }
 
         return $promises;
@@ -162,12 +162,12 @@ trait HandlesDocuments
     /**
      * @return list<Task>
      */
-    public function updateDocumentsCsvInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null): array
+    public function updateDocumentsCsvInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $delimiter = null, ?string $customMetadata = null, ?bool $skipCreation = null): array
     {
         $promises = [];
 
         foreach (self::batchCsvString($documents, $batchSize) as $batch) {
-            $promises[] = $this->updateDocumentsCsv($batch, $primaryKey, $delimiter, $customMetadata);
+            $promises[] = $this->updateDocumentsCsv($batch, $primaryKey, $delimiter, $customMetadata, $skipCreation);
         }
 
         return $promises;
@@ -176,12 +176,12 @@ trait HandlesDocuments
     /**
      * @return list<Task>
      */
-    public function updateDocumentsNdjsonInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null): array
+    public function updateDocumentsNdjsonInBatches(string $documents, int $batchSize = 1000, ?string $primaryKey = null, ?string $customMetadata = null, ?bool $skipCreation = null): array
     {
         $promises = [];
 
         foreach (self::batchNdjsonString($documents, $batchSize) as $batch) {
-            $promises[] = $this->updateDocumentsNdjson($batch, $primaryKey, $customMetadata);
+            $promises[] = $this->updateDocumentsNdjson($batch, $primaryKey, $customMetadata, $skipCreation);
         }
 
         return $promises;
@@ -246,6 +246,14 @@ trait HandlesDocuments
     private static function customMetadataQuery(?string $customMetadata): array
     {
         return null !== $customMetadata ? ['customMetadata' => $customMetadata] : [];
+    }
+
+    /**
+     * @return array{skipCreation?: bool}
+     */
+    private static function skipCreationQuery(?bool $skipCreation): array
+    {
+        return null !== $skipCreation ? ['skipCreation' => $skipCreation] : [];
     }
 
     private static function batchCsvString(string $documents, int $batchSize): \Generator

@@ -336,6 +336,98 @@ final class DocumentsTest extends TestCase
         self::assertSame('update-documents-metadata', $completedTask->getCustomMetadata());
     }
 
+    public function testAddDocumentsWithSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $task = $index->addDocuments(self::DOCUMENTS, skipCreation: true)->wait();
+
+        self::assertSame(TaskStatus::Succeeded, $task->getStatus());
+        self::assertSame([123], array_column($index->getDocuments()->getResults(), 'id'));
+    }
+
+    public function testAddDocumentsWithoutSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $index->addDocuments(self::DOCUMENTS, skipCreation: false)->wait();
+
+        self::assertCount(\count(self::DOCUMENTS), $index->getDocuments());
+    }
+
+    public function testAddDocumentsJsonWithSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $index->addDocumentsJson(json_encode(self::DOCUMENTS, JSON_THROW_ON_ERROR), skipCreation: true)->wait();
+
+        self::assertSame([123], array_column($index->getDocuments()->getResults(), 'id'));
+    }
+
+    public function testAddDocumentsInBatchesWithSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $tasks = $index->addDocumentsInBatches(self::DOCUMENTS, 2, skipCreation: true);
+        foreach ($tasks as $task) {
+            $task->wait();
+        }
+
+        self::assertSame([123], array_column($index->getDocuments()->getResults(), 'id'));
+    }
+
+    public function testUpdateDocumentsWithSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $task = $index->updateDocuments([...self::DOCUMENTS, ['id' => 123, 'title' => 'Updated']], skipCreation: true)->wait();
+
+        self::assertSame(TaskStatus::Succeeded, $task->getStatus());
+        $documents = $index->getDocuments()->getResults();
+        self::assertCount(1, $documents);
+        self::assertSame('Updated', $documents[0]['title']);
+    }
+
+    public function testUpdateDocumentsWithoutSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $index->updateDocuments(self::DOCUMENTS, skipCreation: false)->wait();
+
+        self::assertCount(\count(self::DOCUMENTS), $index->getDocuments());
+    }
+
+    public function testUpdateDocumentsCsvWithSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $index->updateDocumentsCsv("id,title\n123,Updated\n999,Ignored", skipCreation: true)->wait();
+
+        $documents = $index->getDocuments()->getResults();
+        self::assertCount(1, $documents);
+        self::assertSame('Updated', $documents[0]['title']);
+    }
+
+    public function testUpdateDocumentsInBatchesWithSkipCreation(): void
+    {
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments([self::DOCUMENTS[0]])->wait();
+
+        $tasks = $index->updateDocumentsInBatches(self::DOCUMENTS, 2, skipCreation: true);
+        foreach ($tasks as $task) {
+            $task->wait();
+        }
+
+        self::assertSame([123], array_column($index->getDocuments()->getResults(), 'id'));
+    }
+
     public function testUpdateDocumentsInBatches(): void
     {
         $index = $this->createEmptyIndex($this->safeIndexName('movies'));
