@@ -21,14 +21,14 @@ facet_search_3: |-
 get_documents_post_1: |-
   $client->index('books')->getDocuments(
     (new DocumentsQuery())
-      ->setFilter('(rating > 3 AND (genres = Adventure OR genres = Fiction)) AND language = English')
+      ->setFilter(['(rating > 3 AND (genres = Adventure OR genres = Fiction)) AND language = English'])
       ->setLimit(3)
       ->setFields(['title', 'genres', 'rating', 'language'])
   );
 delete_documents_by_filter_1: |-
-  $client->index('movies')->deleteDocuments(['filter' => 'genres = action OR genres = adventure']);
+  $client->index('movies')->deleteDocumentsByFilter('genres = action OR genres = adventure');
 get_documents_1: |-
-  $client->index('movies')->getDocuments((new DocumentsQuery())->setFilter('genres = action')->setLimit(2));
+  $client->index('movies')->getDocuments((new DocumentsQuery())->setFilter(['genres = action'])->setLimit(2));
 synonyms_guide_1: |-
   $client->index('movies')->updateSynonyms([
     'great' => ['fantastic'],
@@ -53,7 +53,7 @@ async_guide_multiple_filters_1: |-
   $client->getTasks(
     (new TasksQuery())
       ->setStatuses(['processing'])
-      ->setUids(['movies'])
+      ->setIndexUids(['movies'])
       ->setTypes(['documentAdditionOrUpdate', 'documentDeletion'])
   );
 async_guide_filter_by_statuses_1: |-
@@ -101,7 +101,7 @@ delete_all_documents_1: |-
 delete_one_document_1: |-
   $client->index('movies')->deleteDocument(25684);
 delete_documents_by_batch_1: |-
-  $client->index('movies')->deleteDocuments([23488, 153738, 437035, 363869]);
+  $client->index('movies')->deleteDocumentsByIds([23488, 153738, 437035, 363869]);
 search_post_1: |-
   $client->index('movies')->search('american ninja');
 get_all_tasks_1: |-
@@ -115,18 +115,18 @@ get_one_key_1: |-
 get_all_keys_1: |-
   $client->getKeys((new KeysQuery())->setLimit(3));
 create_a_key_1: |-
-  $client->createKey([
-    'description' => 'Add documents: Products API key',
-    'actions' => ['documents.add'],
-    'indexes' => ['products'],
-    'expiresAt' => '2042-04-02T00:42:42Z',
-  ]);
+  $client->createKey(new CreateKeyQuery(
+    actions: [KeyAction::DocumentsAdd],
+    indexes: ['products'],
+    description: 'Add documents: Products API key',
+    expiresAt: new DateTimeImmutable('2042-04-02T00:42:42Z')
+  ));
 update_a_key_1: |-
-  $client->updateKey('6062abda-a5aa-4414-ac91-ecd7944c0f8d',
-    [
-      'name' => 'Products/Reviews API key',
-      'description' => 'Manage documents: Products/Reviews API key'
-    ]);
+  $client->updateKey(
+    (new UpdateKeyQuery('6062abda-a5aa-4414-ac91-ecd7944c0f8d'))
+      ->setName('Products/Reviews API key')
+      ->setDescription('Manage documents: Products/Reviews API key')
+  );
 delete_a_key_1: |-
   $client->deleteKey('6062abda-a5aa-4414-ac91-ecd7944c0f8d');
 get_settings_1: |-
@@ -463,10 +463,10 @@ tenant_token_guide_search_sdk_1: |-
   $frontEndClient = new Client('MEILISEARCH_URL', $token);
   $frontEndClient->index('patient_medical_records')->search('blood test');
 get_all_tasks_paginating_1: |-
-  $taskQuery = (new TasksQuery())->setLimit(2)->setFrom(10));
+  $taskQuery = (new TasksQuery())->setLimit(2)->setFrom(10);
   $client->getTasks($taskQuery);
 get_all_tasks_paginating_2: |-
-  $taskQuery = (new TasksQuery())->setLimit(2)->setFrom(8));
+  $taskQuery = (new TasksQuery())->setLimit(2)->setFrom(8);
   $client->getTasks($taskQuery);
 get_pagination_settings_1: |-
   $client->index('books')->getPagination();
@@ -489,15 +489,15 @@ reset_faceting_settings_1: |-
   $client->index('books')->resetFaceting();
 multi_search_1: |-
   $client->multiSearch([
-      (new SearchQuery())
+      (new MultiSearchQuery())
           ->setIndexUid('movies')
           ->setQuery('pooh')
           ->setLimit(5),
-      (new SearchQuery())
+      (new MultiSearchQuery())
           ->setIndexUid('movies')
           ->setQuery('nemo')
           ->setLimit(5),
-      (new SearchQuery())
+      (new MultiSearchQuery())
           ->setIndexUid('movie_ratings')
           ->setQuery('us')
     ]);
@@ -544,8 +544,7 @@ get_localized_attribute_settings_1: |-
   $client->index('INDEX_NAME')->getLocalizedAttributes();
 update_localized_attribute_settings_1: |-
   $client->index('INDEX_NAME')->updateLocalizedAttributes([
-    'locales' => ['jpn'],
-    'attributePatterns' => ['*_ja']
+    ['locales' => ['jpn'], 'attributePatterns' => ['*_ja']]
   ]);
 reset_localized_attribute_settings_1: |-
   $client->index('INDEX_NAME')->resetLocalizedAttributes();
@@ -582,12 +581,12 @@ get_all_batches_1: |-
 get_batch_1: |-
   $client->getBatch(BATCH_UID);
 update_embedders_1: |-
-  $client->updateEmbedders([
+  $client->index('INDEX_NAME')->updateEmbedders([
     'default' => [
       'source' => 'openAi',
       'apiKey' => 'OPEN_AI_API_KEY',
       'model' => 'text-embedding-3-small',
-      'documentTemplate' => 'A document titled '{{doc.title}}' whose description starts with {{doc.overview|truncatewords: 20}}'
+      'documentTemplate' => 'A document titled \'{{doc.title}}\' whose description starts with {{doc.overview|truncatewords: 20}}'
     ]
   ]);
 get_network_1: |-
