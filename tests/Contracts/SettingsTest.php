@@ -16,6 +16,7 @@ final class SettingsTest extends TestCase
             'typoTolerance' => null,
             'faceting' => null,
             'embedders' => null,
+            'wordPosition' => null,
         ];
 
         $settings = new Settings($rawSettings);
@@ -26,6 +27,7 @@ final class SettingsTest extends TestCase
         self::assertNull($settingsArray['typoTolerance']);
         self::assertNull($settingsArray['faceting']);
         self::assertNull($settingsArray['embedders']);
+        self::assertNull($settingsArray['wordPosition']);
     }
 
     public function testToArrayOmitsAbsentNestedSettings(): void
@@ -41,6 +43,7 @@ final class SettingsTest extends TestCase
         self::assertArrayNotHasKey('typoTolerance', $settingsArray);
         self::assertArrayNotHasKey('faceting', $settingsArray);
         self::assertArrayNotHasKey('embedders', $settingsArray);
+        self::assertArrayNotHasKey('wordPosition', $settingsArray);
     }
 
     public function testToArrayReturnsPlainNestedArrays(): void
@@ -72,6 +75,9 @@ final class SettingsTest extends TestCase
                     'documentTemplate' => '{{doc.title}}',
                 ],
             ],
+            'wordPosition' => [
+                'enabled' => false,
+            ],
         ]);
 
         $settingsArray = $settings->toArray();
@@ -102,6 +108,9 @@ final class SettingsTest extends TestCase
                 'documentTemplate' => '{{doc.title}}',
             ],
         ], $settingsArray['embedders']);
+        self::assertSame([
+            'enabled' => false,
+        ], $settingsArray['wordPosition']);
     }
 
     public function testJsonEncodeSerializesEmptyNestedMapsAsObjects(): void
@@ -111,10 +120,11 @@ final class SettingsTest extends TestCase
             'typoTolerance' => [],
             'faceting' => [],
             'embedders' => [],
+            'wordPosition' => [],
         ]);
 
         self::assertSame(
-            '{"synonyms":{},"typoTolerance":{},"faceting":{},"embedders":{}}',
+            '{"synonyms":{},"typoTolerance":{},"faceting":{},"embedders":{},"wordPosition":{}}',
             json_encode($settings, \JSON_THROW_ON_ERROR)
         );
         self::assertSame('{}', json_encode(new Settings(), \JSON_THROW_ON_ERROR));

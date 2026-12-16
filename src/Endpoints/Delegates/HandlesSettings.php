@@ -9,6 +9,7 @@ use Meilisearch\Contracts\Index\Faceting;
 use Meilisearch\Contracts\Index\Settings;
 use Meilisearch\Contracts\Index\Synonyms;
 use Meilisearch\Contracts\Index\TypoTolerance;
+use Meilisearch\Contracts\Index\WordPosition;
 use Meilisearch\Contracts\Task;
 
 use function Meilisearch\partial;
@@ -17,6 +18,7 @@ use function Meilisearch\waitForTask;
 /**
  * @phpstan-import-type SettingsEmbedders from Settings
  * @phpstan-import-type SettingsEmbeddersUpdate from Settings
+ * @phpstan-import-type RawWordPosition from WordPosition
  */
 trait HandlesSettings
 {
@@ -520,27 +522,33 @@ trait HandlesSettings
     // Settings - Word Position
 
     /**
-     * @return array{enabled: bool}
-     *
      * @since Meilisearch v1.58.0
+     * @see https://www.meilisearch.com/docs/reference/api/settings/get-wordposition
      */
-    public function getWordPosition(): array
+    public function getWordPosition(): WordPosition
     {
-        return $this->http->get(self::PATH.'/'.$this->uid.'/settings/word-position');
+        /** @var RawWordPosition $response */
+        $response = $this->http->get(self::PATH.'/'.$this->uid.'/settings/word-position');
+
+        return new WordPosition($response);
     }
 
     /**
-     * @param array{enabled?: bool|null} $wordPosition
+     * @param RawWordPosition|WordPosition $wordPosition
      *
      * @since Meilisearch v1.58.0
+     * @see https://www.meilisearch.com/docs/reference/api/settings/update-wordposition
      */
-    public function updateWordPosition(array $wordPosition): Task
+    public function updateWordPosition(array|WordPosition $wordPosition): Task
     {
-        return Task::fromArray($this->http->patch(self::PATH.'/'.$this->uid.'/settings/word-position', (object) $wordPosition), partial(waitForTask(...), $this->http));
+        $body = $wordPosition instanceof WordPosition ? $wordPosition : new WordPosition($wordPosition);
+
+        return Task::fromArray($this->http->patch(self::PATH.'/'.$this->uid.'/settings/word-position', $body), partial(waitForTask(...), $this->http));
     }
 
     /**
      * @since Meilisearch v1.58.0
+     * @see https://www.meilisearch.com/docs/reference/api/settings/reset-wordposition
      */
     public function resetWordPosition(): Task
     {
