@@ -14,7 +14,7 @@ final class FilterableAttributesTest extends TestCase
 
         $attributes = $index->getFilterableAttributes();
 
-        self::assertEmpty($attributes);
+        self::assertCount(0, $attributes);
     }
 
     public function testUpdateFilterableAttributes(): void
@@ -47,7 +47,7 @@ final class FilterableAttributesTest extends TestCase
         $index->waitForTask($promise['taskUid']);
 
         $filterableAttributes = $index->getFilterableAttributes();
-        self::assertEmpty($filterableAttributes);
+        self::assertCount(0, $filterableAttributes);
     }
 
     public function testUpdateGranularFilterableAttributes(): void

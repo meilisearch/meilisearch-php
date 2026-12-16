@@ -41,7 +41,7 @@ final class TasksTest extends TestCase
 
     public function testGetOneTaskClient(): void
     {
-        [$promise, $response] = $this->seedIndex();
+        [$promise] = $this->seedIndex();
 
         self::assertIsArray($promise);
         $response = $this->client->getTask($promise['taskUid']);
@@ -78,7 +78,7 @@ final class TasksTest extends TestCase
 
     public function getAllTasksClientWithBatchFilter(): void
     {
-        [$promise, $response] = $this->seedIndex();
+        [$promise] = $this->seedIndex();
         $task = $this->client->getTask($promise['taskUid']);
 
         $response = $this->client->getTasks((new TasksQuery())
@@ -90,7 +90,7 @@ final class TasksTest extends TestCase
 
     public function testGetOneTaskIndex(): void
     {
-        [$promise, $response] = $this->seedIndex();
+        [$promise] = $this->seedIndex();
 
         self::assertIsArray($promise);
         $response = $this->index->getTask($promise['taskUid']);
