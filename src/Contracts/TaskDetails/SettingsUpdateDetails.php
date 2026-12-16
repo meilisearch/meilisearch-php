@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Meilisearch\Contracts\TaskDetails;
 
+use Meilisearch\Contracts\Index\WordPosition;
 use Meilisearch\Contracts\TaskDetails;
 
 /**
+ * @phpstan-import-type RawWordPosition from WordPosition
+ *
  * @phpstan-type RawSettingsUpdateDetails array{
  *     dictionary?: list<string>,
  *     displayedAttributes?: list<string>,
@@ -50,7 +53,7 @@ use Meilisearch\Contracts\TaskDetails;
  *         disableOnAttributes: list<string>,
  *         disableOnNumbers: bool
  *     },
- *     wordPosition?: array{enabled?: bool|null}
+ *     wordPosition?: RawWordPosition|null
  * }
  *
  * @implements TaskDetails<RawSettingsUpdateDetails>
@@ -98,7 +101,7 @@ final class SettingsUpdateDetails implements TaskDetails
      *     disableOnAttributes: list<string>,
      *     disableOnNumbers: bool
      * }|null $typoTolerance
-     * @param array{enabled?: bool|null}|null $wordPosition
+     * @param RawWordPosition|null $wordPosition
      */
     public function __construct(
         public readonly ?array $dictionary,

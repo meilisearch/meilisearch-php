@@ -8,6 +8,8 @@ use Meilisearch\Contracts\Data;
 use Meilisearch\Contracts\ReadOnlyArrayAccess;
 
 /**
+ * @phpstan-import-type RawWordPosition from WordPosition
+ *
  * @phpstan-type EmbedderDistribution array{mean: float, sigma: float}
  * @phpstan-type EmbedderFragments array<string, mixed>
  * @phpstan-type EmbedderHeaders array<string, string>
@@ -188,7 +190,7 @@ use Meilisearch\Contracts\ReadOnlyArrayAccess;
  *     stopWords?: list<string>,
  *     synonyms?: array<string, list<string>>|null,
  *     typoTolerance?: SettingsTypoTolerance|null,
- *     wordPosition?: array{enabled?: bool|null}|null,
+ *     wordPosition?: RawWordPosition|null,
  *     chat?: array{
  *         description: string,
  *         documentTemplate: string,
@@ -220,6 +222,9 @@ class Settings extends Data implements \ArrayAccess, \JsonSerializable
         if (\array_key_exists('embedders', $rawData)) {
             $data['embedders'] = null === $rawData['embedders'] ? null : new Embedders($rawData['embedders']);
         }
+        if (\array_key_exists('wordPosition', $rawData)) {
+            $data['wordPosition'] = null === $rawData['wordPosition'] ? null : new WordPosition($rawData['wordPosition']);
+        }
 
         parent::__construct($data);
     }
@@ -235,10 +240,6 @@ class Settings extends Data implements \ArrayAccess, \JsonSerializable
             $data['chat'] = (object) $data['chat'];
         }
 
-        if (\array_key_exists('wordPosition', $data) && \is_array($data['wordPosition'])) {
-            $data['wordPosition'] = (object) $data['wordPosition'];
-        }
-
         return (object) $data;
     }
 
@@ -250,7 +251,7 @@ class Settings extends Data implements \ArrayAccess, \JsonSerializable
         /** @var array<string, mixed> $settings */
         $settings = $this->getIterator()->getArrayCopy();
 
-        foreach (['synonyms', 'typoTolerance', 'faceting', 'embedders'] as $key) {
+        foreach (['synonyms', 'typoTolerance', 'faceting', 'embedders', 'wordPosition'] as $key) {
             if (!\array_key_exists($key, $settings)) {
                 continue;
             }
