@@ -19,7 +19,7 @@ final class SynonymsTest extends TestCase
 
     public function testGetDefaultSynonyms(): void
     {
-        self::assertEmpty($this->index->getSynonyms());
+        self::assertCount(0, $this->index->getSynonyms());
     }
 
     public function testUpdateSynonyms(): void
@@ -63,6 +63,6 @@ final class SynonymsTest extends TestCase
         $this->index->waitForTask($promise['taskUid']);
         $synonyms = $this->index->getSynonyms();
 
-        self::assertEmpty($synonyms);
+        self::assertCount(0, $synonyms);
     }
 }

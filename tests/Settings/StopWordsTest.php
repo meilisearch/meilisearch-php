@@ -21,7 +21,7 @@ final class StopWordsTest extends TestCase
     {
         $response = $this->index->getStopWords();
 
-        self::assertEmpty($response);
+        self::assertCount(0, $response);
     }
 
     public function testUpdateStopWords(): void
@@ -49,6 +49,6 @@ final class StopWordsTest extends TestCase
 
         $stopWords = $this->index->getStopWords();
 
-        self::assertEmpty($stopWords);
+        self::assertCount(0, $stopWords);
     }
 }

@@ -34,14 +34,14 @@ final class ClientTest extends TestCase
     {
         $response = $this->client->getIndexes();
 
-        self::assertEmpty($response);
+        self::assertCount(0, $response);
     }
 
     public function testgetIndexesWithPagination(): void
     {
         $response = $this->client->getIndexes((new IndexesQuery())->setLimit(1)->setOffset(99999));
 
-        self::assertEmpty($response);
+        self::assertCount(0, $response);
     }
 
     public function testExceptionIsThrownOnGetRawIndexWhenIndexDoesNotExist(): void
@@ -135,12 +135,7 @@ final class ClientTest extends TestCase
         $this->client->waitForTask($response['taskUid']);
 
         $this->expectException(ApiException::class);
-        $index = $this->client->getIndex('index');
-
-        self::assertEmpty($index);
-        $indexes = $this->client->getIndexes();
-
-        self::assertCount(0, $indexes);
+        $this->client->getIndex('index');
     }
 
     public function testGetIndex(): void
@@ -235,6 +230,6 @@ final class ClientTest extends TestCase
 
         self::assertSame('available', $response['status']);
         $this->expectException(ApiException::class);
-        $response = $client->stats();
+        $client->stats();
     }
 }

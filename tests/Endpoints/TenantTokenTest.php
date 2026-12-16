@@ -22,7 +22,6 @@ final class TenantTokenTest extends TestCase
         $this->indexName = $this->safeIndexName('tenantToken');
         $this->createEmptyIndex($this->indexName);
 
-        $response = $this->client->getKeys();
         $this->key = $this->client->createKey([
             'description' => 'tenant token key',
             'actions' => ['*'],

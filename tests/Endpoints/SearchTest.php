@@ -6,7 +6,6 @@ namespace Tests\Endpoints;
 
 use Meilisearch\Endpoints\Indexes;
 use Meilisearch\Exceptions\ApiException;
-use Meilisearch\Http\Client;
 use Tests\TestCase;
 
 final class SearchTest extends TestCase
@@ -598,7 +597,7 @@ final class SearchTest extends TestCase
             );
         };
 
-        $response = $this->index->search('prince', [], $options = ['transformHits' => $keepLePetitPrinceFunc]);
+        $response = $this->index->search('prince', [], ['transformHits' => $keepLePetitPrinceFunc]);
 
         $this->assertEstimatedPagination($response->toArray());
         self::assertSame('Le Petit Prince', $response->getHit(0)['title']);
@@ -729,8 +728,6 @@ final class SearchTest extends TestCase
 
     public function testShowRankingScoreDetails(): void
     {
-        $http = new Client($this->host, getenv('MEILISEARCH_API_KEY'));
-
         $response = $this->index->search('the', ['showRankingScoreDetails' => true]);
         $hit = $response->getHits()[0];
 

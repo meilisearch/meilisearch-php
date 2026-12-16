@@ -14,7 +14,7 @@ final class SortableAttributesTest extends TestCase
 
         $attributes = $index->getSortableAttributes();
 
-        self::assertEmpty($attributes);
+        self::assertCount(0, $attributes);
     }
 
     public function testUpdateSortableAttributes(): void
@@ -47,6 +47,6 @@ final class SortableAttributesTest extends TestCase
         $index->waitForTask($promise['taskUid']);
 
         $sortableAttributes = $index->getSortableAttributes();
-        self::assertEmpty($sortableAttributes);
+        self::assertCount(0, $sortableAttributes);
     }
 }
