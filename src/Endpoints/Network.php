@@ -55,7 +55,10 @@ class Network extends Endpoint
             'shards' => $options['shards'],
         ];
 
-        return $this->dispatchPatch($body);
+        $result = $this->dispatchPatch($body);
+        \assert($result instanceof Task);
+
+        return $result;
     }
 
     /**
@@ -64,7 +67,7 @@ class Network extends Endpoint
      * @param non-empty-string $name
      * @param RemoteConfig     $remote
      */
-    public function addRemote(string $name, array $remote): Task
+    public function addRemote(string $name, array $remote): Task|NetworkResults
     {
         $body = [
             'remotes' => [
@@ -80,7 +83,7 @@ class Network extends Endpoint
      *
      * @param non-empty-string $name
      */
-    public function removeRemote(string $name): Task
+    public function removeRemote(string $name): Task|NetworkResults
     {
         $body = [
             'remotes' => [
@@ -95,7 +98,7 @@ class Network extends Endpoint
      * @param non-empty-string       $shardName
      * @param list<non-empty-string> $remoteNames
      */
-    public function addRemotesToShard(string $shardName, array $remoteNames): Task
+    public function addRemotesToShard(string $shardName, array $remoteNames): Task|NetworkResults
     {
         $body = [
             'shards' => [
@@ -110,7 +113,7 @@ class Network extends Endpoint
      * @param non-empty-string       $shardName
      * @param list<non-empty-string> $remoteNames
      */
-    public function removeRemotesFromShard(string $shardName, array $remoteNames): Task
+    public function removeRemotesFromShard(string $shardName, array $remoteNames): Task|NetworkResults
     {
         $body = [
             'shards' => [
@@ -122,10 +125,18 @@ class Network extends Endpoint
     }
 
     /**
+     * Meilisearch returns a task when the network has a leader, and the updated network otherwise.
+     *
      * @param array<mixed> $body
      */
-    private function dispatchPatch(array $body): Task
+    private function dispatchPatch(array $body): Task|NetworkResults
     {
-        return Task::fromArray($this->http->patch(self::PATH, $body), partial(waitForTask(...), $this->http));
+        $response = $this->http->patch(self::PATH, $body);
+
+        if (isset($response['taskUid'])) {
+            return Task::fromArray($response, partial(waitForTask(...), $this->http));
+        }
+
+        return new NetworkResults($response);
     }
 }

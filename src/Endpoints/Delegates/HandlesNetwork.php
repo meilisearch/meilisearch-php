@@ -38,39 +38,45 @@ trait HandlesNetwork
 
     /**
      * Add a remote to the network.
+     * Returns a task when the network has a leader, and the updated network otherwise.
      *
      * @param non-empty-string $name
      * @param RemoteConfig     $remote
      */
-    public function addRemote(string $name, array $remote): Task
+    public function addRemote(string $name, array $remote): Task|NetworkResults
     {
         return $this->network->addRemote($name, $remote);
     }
 
     /**
      * Remove a remote from the network.
+     * Returns a task when the network has a leader, and the updated network otherwise.
      *
      * @param non-empty-string $name
      */
-    public function removeRemote(string $name): Task
+    public function removeRemote(string $name): Task|NetworkResults
     {
         return $this->network->removeRemote($name);
     }
 
     /**
+     * Returns a task when the network has a leader, and the updated network otherwise.
+     *
      * @param non-empty-string       $shardName
      * @param list<non-empty-string> $remoteNames
      */
-    public function addRemotesToShard(string $shardName, array $remoteNames): Task
+    public function addRemotesToShard(string $shardName, array $remoteNames): Task|NetworkResults
     {
         return $this->network->addRemotesToShard($shardName, $remoteNames);
     }
 
     /**
+     * Returns a task when the network has a leader, and the updated network otherwise.
+     *
      * @param non-empty-string       $shardName
      * @param list<non-empty-string> $remoteNames
      */
-    public function removeRemotesFromShard(string $shardName, array $remoteNames): Task
+    public function removeRemotesFromShard(string $shardName, array $remoteNames): Task|NetworkResults
     {
         return $this->network->removeRemotesFromShard($shardName, $remoteNames);
     }

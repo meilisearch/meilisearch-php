@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Endpoints;
 
+use Meilisearch\Contracts\NetworkResults;
+use Meilisearch\Contracts\Task;
 use Meilisearch\Contracts\TaskNetwork\RemoteTasksNetwork;
 use Meilisearch\Contracts\TaskType;
 use Meilisearch\Http\Client;
@@ -105,6 +107,7 @@ final class NetworksTest extends TestCase
         $task->wait();
 
         $addTask = $this->client->addRemotesToShard('s-a', [$leader]);
+        self::assertInstanceOf(Task::class, $addTask);
         self::assertSame(TaskType::NetworkTopologyChange, $addTask->getType());
         $addTask->wait();
 
@@ -112,6 +115,24 @@ final class NetworksTest extends TestCase
         $shardsAfterAdd = $afterAdd->getShards();
         self::assertArrayHasKey('s-a', $shardsAfterAdd);
         self::assertEqualsCanonicalizing([$leader], $shardsAfterAdd['s-a']['remotes']);
+    }
+
+    public function testAddAndRemoveRemoteWithoutLeader(): void
+    {
+        $apiKey = getenv('MEILISEARCH_API_KEY');
+        $remote = [
+            'url' => $this->host,
+            'searchApiKey' => $apiKey,
+            'writeApiKey' => $apiKey,
+        ];
+
+        $network = $this->client->addRemote('ms-01', $remote);
+        self::assertInstanceOf(NetworkResults::class, $network);
+        self::assertArrayHasKey('ms-01', $network->getRemotes());
+
+        $network = $this->client->removeRemote('ms-01');
+        self::assertInstanceOf(NetworkResults::class, $network);
+        self::assertArrayNotHasKey('ms-01', $network->getRemotes());
     }
 
     public function testTaskExposesRemoteTasksNetwork(): void
