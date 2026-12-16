@@ -82,6 +82,7 @@ jobs:
           MEILI_NO_ANALYTICS: true
           MEILI_EXPERIMENTAL_ALLOWED_IP_NETWORKS: any
     strategy:
+      fail-fast: false
       matrix:
         php-version: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
 
