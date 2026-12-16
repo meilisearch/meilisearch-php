@@ -901,8 +901,9 @@ image_search_multimodal_settings_1: |-
   $client->index('INDEX_NAME')->updateEmbedders([
     'MULTIMODAL_EMBEDDER_NAME' => [
       'source' => 'rest',
-      'url' => 'https://api.voyageai.com/v1/multimodal-embeddings',
+      'url' => 'https://api.voyageai.com/v1/multimodalembeddings',
       'apiKey' => 'VOYAGE_API_KEY',
+      'dimensions' => 1024,
       'indexingFragments' => [
         'TEXTUAL_FRAGMENT_NAME' => [
           'value' => [
@@ -1499,24 +1500,31 @@ combine_text_and_image_search_1: |-
       'source' => 'rest',
       'url' => 'https://api.voyageai.com/v1/multimodalembeddings',
       'apiKey' => 'VOYAGE_API_KEY',
-      'request' => [
-        'inputs' => [
-          [
+      'dimensions' => 1024,
+      'indexingFragments' => [
+        'image' => [
+          'value' => [
+            'content' => [
+              ['type' => 'image_url', 'image_url' => '{{doc.image_url}}']
+            ]
+          ]
+        ]
+      ],
+      'searchFragments' => [
+        'image' => [
+          'value' => [
             'content' => [
               ['type' => 'image_url', 'image_url' => '{{media.image}}']
             ]
           ]
-        ],
+        ]
+      ],
+      'request' => [
+        'inputs' => ['{{fragment}}', '{{..}}'],
         'model' => 'voyage-multimodal-3'
       ],
       'response' => [
-        'data' => [['embedding' => '{{embedding}}']]
-      ],
-      'indexingFragments' => [
-        'image' => ['value' => '{{doc.image_url}}']
-      ],
-      'searchFragments' => [
-        'image' => ['value' => '{{media.image}}']
+        'data' => [['embedding' => '{{embedding}}'], '{{..}}']
       ]
     ]
   ]);
@@ -1710,6 +1718,7 @@ multiple_embedders_1: |-
       'source' => 'rest',
       'url' => 'https://api.voyageai.com/v1/multimodalembeddings',
       'apiKey' => 'VOYAGE_API_KEY',
+      'dimensions' => 1024,
       'indexingFragments' => [
         'poster' => [
           'value' => [
@@ -1958,7 +1967,7 @@ manage_api_keys_1: |-
     actions: [KeyAction::Search],
     indexes: ['products'],
     description: 'Search-only key for products index',
-    expiresAt: new DateTimeImmutable('2026-12-31T00:00:00Z')
+    expiresAt: new DateTimeImmutable('2030-12-31T00:00:00Z')
   ));
 manage_api_keys_2: |-
   $client->createKey(new CreateKeyQuery(
@@ -1970,8 +1979,8 @@ manage_api_keys_3: |-
   $client->createKey(new CreateKeyQuery(
     actions: [KeyAction::Search],
     indexes: ['*'],
-    description: 'Rotating search key - Q1 2026',
-    expiresAt: new DateTimeImmutable('2026-04-01T00:00:00Z')
+    description: 'Rotating search key - Q1 2030',
+    expiresAt: new DateTimeImmutable('2030-04-01T00:00:00Z')
   ));
 analytics_search_with_metadata_1: |-
   $client->index('movies')->search('action hero', includeMetadata: true);
