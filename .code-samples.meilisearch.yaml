@@ -370,7 +370,7 @@ getting_started_check_task_status: |-
 getting_started_search: |-
   $client->index('movies')->search('botman');
 filtering_update_settings_1: |-
-  $client->index('movies')->updateFilterableAttributes(['director', 'genres']);
+  $client->index('movie_ratings')->updateFilterableAttributes(['genres', 'director', 'release_date', 'rating']);
 faceted_search_update_settings_1: |-
   $client->index('movie_ratings')->updateFilterableAttributes(['genres', 'rating', 'language']);
 faceted_search_1: |-
@@ -1349,7 +1349,7 @@ build_faceted_navigation_2: |-
   ]);
 combine_filters_and_sort_1: |-
   $client->index('movies')->updateSettings([
-    'filterableAttributes' => ['genres', 'release_date'],
+    'filterableAttributes' => ['genres', 'release_date', 'rating'],
     'sortableAttributes' => ['rating', 'release_date']
   ]);
 combine_filters_and_sort_2: |-
