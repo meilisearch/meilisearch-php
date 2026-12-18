@@ -2025,3 +2025,10 @@ meilisearch_importer_1: |-
   $client->index('products')->stats();
 meilisearch_importer_2: |-
   $client->index('products')->search('test');
+post_render_template_1: |-
+  $client->renderTemplate(
+    new \Meilisearch\Contracts\TemplateRenderQuery(
+      ['kind' => 'inlineDocumentTemplate', 'inline' => 'An inline document template rendered on {{doc.id}}'],
+      ['kind' => 'inlineDocument', 'inline' => ['id' => 'this document']],
+    )
+  );

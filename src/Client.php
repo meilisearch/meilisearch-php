@@ -18,6 +18,7 @@ use Meilisearch\Endpoints\Delegates\HandlesNetwork;
 use Meilisearch\Endpoints\Delegates\HandlesSnapshots;
 use Meilisearch\Endpoints\Delegates\HandlesSystem;
 use Meilisearch\Endpoints\Delegates\HandlesTasks;
+use Meilisearch\Endpoints\Delegates\HandlesTemplates;
 use Meilisearch\Endpoints\Delegates\HandlesWebhooks;
 use Meilisearch\Endpoints\Dumps;
 use Meilisearch\Endpoints\DynamicSearchRules;
@@ -29,6 +30,7 @@ use Meilisearch\Endpoints\Network;
 use Meilisearch\Endpoints\Snapshots;
 use Meilisearch\Endpoints\Stats;
 use Meilisearch\Endpoints\Tasks;
+use Meilisearch\Endpoints\Templates;
 use Meilisearch\Endpoints\TenantToken;
 use Meilisearch\Endpoints\Version;
 use Meilisearch\Endpoints\Webhooks;
@@ -52,6 +54,7 @@ class Client
     use HandlesNetwork;
     use HandlesDynamicSearchRules;
     use HandlesExport;
+    use HandlesTemplates;
 
     /**
      * @param array<int, string> $clientAgents
@@ -80,5 +83,6 @@ class Client
         $this->network = new Network($this->http);
         $this->dynamicSearchRules = new DynamicSearchRules($this->http);
         $this->export = new Export($this->http);
+        $this->templates = new Templates($this->http);
     }
 }
