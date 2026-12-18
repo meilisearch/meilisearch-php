@@ -8,7 +8,7 @@ use Meilisearch\Contracts\TaskDetails;
 
 /**
  * @phpstan-type RawDocumentEditionDetails array{
- *     context: array<non-empty-string, scalar|null>,
+ *     context: array<non-empty-string, scalar|null>|null,
  *     deletedDocuments: non-negative-int|null,
  *     editedDocuments: non-negative-int|null,
  *     function: string|null,
@@ -20,10 +20,10 @@ use Meilisearch\Contracts\TaskDetails;
 final class DocumentEditionDetails implements TaskDetails
 {
     /**
-     * @param array<non-empty-string, scalar|null> $context
+     * @param array<non-empty-string, scalar|null>|null $context
      */
     public function __construct(
-        public readonly array $context,
+        public readonly ?array $context,
         public readonly ?int $deletedDocuments,
         public readonly ?int $editedDocuments,
         public readonly ?string $function,
