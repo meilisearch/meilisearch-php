@@ -7,6 +7,7 @@ namespace Tests\Endpoints;
 use Meilisearch\Contracts\DocumentsQuery;
 use Meilisearch\Contracts\Http;
 use Meilisearch\Contracts\TaskDetails\DocumentAdditionOrUpdateDetails;
+use Meilisearch\Contracts\TaskDetails\DocumentEditionDetails;
 use Meilisearch\Contracts\TaskStatus;
 use Meilisearch\Endpoints\Index;
 use Meilisearch\Exceptions\ApiException;
@@ -528,6 +529,23 @@ final class DocumentsTest extends TestCase
             ],
         ];
         self::assertSame($replacements, $documents);
+    }
+
+    public function testUpdateDocumentsByFunctionWithoutContext(): void
+    {
+        $http = new Client($this->host, getenv('MEILISEARCH_API_KEY'));
+        $http->patch('/experimental-features', ['editDocumentsByFunction' => true]);
+
+        $index = $this->createEmptyIndex($this->safeIndexName('movies'));
+        $index->addDocuments(self::DOCUMENTS)->wait();
+
+        $task = $index->updateDocumentsByFunction('doc.remove("comment");')->wait();
+
+        self::assertSame(TaskStatus::Succeeded, $task->getStatus());
+
+        $details = $task->getDetails();
+        self::assertInstanceOf(DocumentEditionDetails::class, $details);
+        self::assertNull($details->context);
     }
 
     public function testUpdateDocumentsByFunctionWithCustomMetadata(): void
