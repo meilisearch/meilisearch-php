@@ -268,6 +268,18 @@ final class IndexTest extends TestCase
         self::assertFalse($response['details']['swaps'][1]['rename']);
     }
 
+    public function testCompact(): void
+    {
+        $promise = $this->index->compact();
+        $response = $this->index->waitForTask($promise['taskUid']);
+
+        self::assertSame($this->index->getUid(), $response['indexUid']);
+        self::assertSame('indexCompaction', $response['type']);
+        self::assertSame('succeeded', $response['status']);
+        self::assertArrayHasKey('preCompactionSize', $response['details']);
+        self::assertArrayHasKey('postCompactionSize', $response['details']);
+    }
+
     public function testDeleteTasks(): void
     {
         $promise = $this->client->deleteTasks((new DeleteTasksQuery())->setUids([1, 2]));

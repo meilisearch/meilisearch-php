@@ -138,6 +138,19 @@ final class ClientTest extends TestCase
         $this->client->getIndex('index');
     }
 
+    public function testCompactIndex(): void
+    {
+        $indexName = $this->safeIndexName();
+        $this->createEmptyIndex($indexName);
+
+        $promise = $this->client->compactIndex($indexName);
+        $response = $this->client->waitForTask($promise['taskUid']);
+
+        self::assertSame($indexName, $response['indexUid']);
+        self::assertSame('indexCompaction', $response['type']);
+        self::assertSame('succeeded', $response['status']);
+    }
+
     public function testGetIndex(): void
     {
         $indexName = $this->safeIndexName();
