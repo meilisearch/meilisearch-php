@@ -6,6 +6,7 @@ namespace Meilisearch\Contracts;
 
 /**
  * @phpstan-type RemoteConfig array{url: non-empty-string, searchApiKey: non-empty-string, writeApiKey: non-empty-string}
+ * @phpstan-type ShardConfig array{remotes: list<non-empty-string>}
  */
 class NetworkResults extends Data
 {
@@ -20,9 +21,21 @@ class NetworkResults extends Data
     private array $remotes;
 
     /**
+     * @var non-empty-string|null the identifier for the leader node
+     */
+    private ?string $leader;
+
+    /**
+     * @var array<non-empty-string, ShardConfig> a mapping of shard names to their remote owners
+     */
+    private array $shards;
+
+    /**
      * @param array{
-     *     self?: non-empty-string,
-     *     remotes?: array<non-empty-string, RemoteConfig>
+     *     self?: non-empty-string|null,
+     *     leader?: non-empty-string|null,
+     *     remotes?: array<non-empty-string, RemoteConfig>,
+     *     shards?: array<non-empty-string, ShardConfig>
      * } $params
      */
     public function __construct(array $params)
@@ -31,6 +44,8 @@ class NetworkResults extends Data
 
         $this->self = $params['self'] ?? '';
         $this->remotes = $params['remotes'] ?? [];
+        $this->leader = $params['leader'] ?? null;
+        $this->shards = $params['shards'] ?? [];
     }
 
     /**
@@ -47,5 +62,21 @@ class NetworkResults extends Data
     public function getRemotes(): array
     {
         return $this->remotes;
+    }
+
+    /**
+     * @return non-empty-string|null the identifier for the leader node
+     */
+    public function getLeader(): ?string
+    {
+        return $this->leader;
+    }
+
+    /**
+     * @return array<non-empty-string, ShardConfig>
+     */
+    public function getShards(): array
+    {
+        return $this->shards;
     }
 }
