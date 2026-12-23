@@ -46,4 +46,12 @@ trait HandlesIndex
     {
         return $this->index($uid)->update($options);
     }
+
+    /**
+     * @param non-empty-string $uid
+     */
+    public function compactIndex(string $uid): array
+    {
+        return $this->index($uid)->compact();
+    }
 }
