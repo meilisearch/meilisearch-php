@@ -84,6 +84,12 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         $this->host = getenv('MEILISEARCH_URL');
         $this->client = new Client($this->host, getenv('MEILISEARCH_API_KEY'));
+
+        while ([] !== ($keys = $this->client->getKeys()->getResults())) {
+            foreach ($keys as $key) {
+                $this->client->deleteKey($key->getUid());
+            }
+        }
     }
 
     protected function tearDown(): void

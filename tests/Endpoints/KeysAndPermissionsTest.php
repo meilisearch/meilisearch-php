@@ -16,15 +16,6 @@ use Tests\TestCase;
 
 final class KeysAndPermissionsTest extends TestCase
 {
-    protected function tearDown(): void
-    {
-        foreach ($this->client->getKeys() as $key) {
-            $this->client->deleteKey($key->getUid());
-        }
-
-        parent::tearDown();
-    }
-
     public function testCreate(): void
     {
         $key = $this->client->createKey(new CreateKeyQuery(
@@ -211,6 +202,8 @@ final class KeysAndPermissionsTest extends TestCase
 
     public function testGetKeys(): void
     {
+        self::assertSame(0, $this->client->getKeys()->getTotal());
+
         $uids = [
             '77b29717-e3ba-470f-9db6-3cdbc289e77d',
             'b52e8bfd-477c-4f5d-855e-78d1f5dce5c4',
