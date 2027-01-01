@@ -36,13 +36,6 @@ final class TenantTokenTest extends TestCase
         $this->privateClient = new Client($this->host, $this->privateKey);
     }
 
-    protected function tearDown(): void
-    {
-        $this->client->deleteKey($this->privateKey);
-
-        parent::tearDown();
-    }
-
     public function testGenerateTenantTokenWithSearchRulesOnly(): void
     {
         $this->client->index('tenantToken')->addDocuments(self::DOCUMENTS)->wait();
